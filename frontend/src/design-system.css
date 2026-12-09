@@ -27,7 +27,7 @@
   --shadow-soft: 0 12px 40px rgba(25, 35, 20, .055);
   --shadow-card: 0 24px 70px rgba(25, 35, 20, .085);
 }
-html { scroll-behaviour: smooth; scroll-padding-top: 6rem; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body {
   color: var(--ink) !important;
   background: #fbfcfa !important;
@@ -189,7 +189,7 @@ nav a:hover, .ops-nav a:hover { color: #527c2b; background: #f0f7e8; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    scroll-behaviour: auto !important;
+    scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
