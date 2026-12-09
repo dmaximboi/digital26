@@ -5,6 +5,7 @@ import { App } from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { preloadGoogleSignIn } from "./lib/googleSignIn";
 import "./styles.css";
+import "./design-system.css";
 
 preloadGoogleSignIn();
 
