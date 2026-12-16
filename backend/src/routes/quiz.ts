@@ -167,7 +167,7 @@ quizRouter.post("/cron/daily-quiz", async (req, res) => {
   const got =
     (typeof req.headers["x-cron-secret"] === "string" ? req.headers["x-cron-secret"] : "") ||
     (typeof req.headers.authorization === "string"
-      ? req.headers.authorization.replace(/^Bearer\\s+/i, "")
+      ? req.headers.authorization.replace(/^Bearer\s+/i, "")
       : "");
   if (!expected || !cronSecretsEqual(got, expected)) {
     res.status(401).json({ error: "Unauthorized" });
