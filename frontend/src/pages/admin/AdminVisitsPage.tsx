@@ -10,11 +10,18 @@ type VisitRow = {
   createdAt: string;
 };
 
+type PageBreakdownRow = {
+  path: string;
+  pageViews: number;
+  uniqueVisitors: number;
+};
+
 type VisitsPayload = {
   total: number;
   today: number;
   uniqueIpsTotal: number;
   uniqueIpsToday: number;
+  pageBreakdown: PageBreakdownRow[];
   items: VisitRow[];
 };
 
@@ -59,6 +66,38 @@ export function AdminVisitsPage() {
           <h3>Page views · 30 days</h3>
           <p className="stat">{data.total}</p>
         </article>
+      </div>
+
+      <div className="ops-page__head">
+        <div>
+          <h3>Most visited public pages</h3>
+          <p className="muted">Page activity by route over the retained 30-day period</p>
+        </div>
+      </div>
+      <div className="table-wrap">
+        <table className="ops-table">
+          <thead>
+            <tr>
+              <th>Page route</th>
+              <th>Page views</th>
+              <th>Unique IP visitors</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.pageBreakdown.map((row) => (
+              <tr key={row.path}>
+                <td><code>{row.path}</code></td>
+                <td>{row.pageViews}</td>
+                <td>{row.uniqueVisitors}</td>
+              </tr>
+            ))}
+            {data.pageBreakdown.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="muted">No page breakdown available yet</td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
       </div>
 
       <div className="table-wrap">
