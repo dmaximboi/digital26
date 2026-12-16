@@ -105,12 +105,13 @@ adminRouter.get("/ops/visits", requireAdmin, async (_req, res) => {
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
     );
 
-    const [total, today, todayRows, items] = await Promise.all([
+    const [total, today, allUniqueRows, todayUniqueRows, items] = await Promise.all([
       prisma.siteVisit.count(),
       prisma.siteVisit.count({ where: { createdAt: { gte: dayStart } } }),
-      prisma.siteVisit.findMany({
+      prisma.siteVisit.groupBy({ by: ["ip"] }),
+      prisma.siteVisit.groupBy({
+        by: ["ip"],
         where: { createdAt: { gte: dayStart } },
-        select: { ip: true },
       }),
       prisma.siteVisit.findMany({
         orderBy: { createdAt: "desc" },
@@ -118,19 +119,20 @@ adminRouter.get("/ops/visits", requireAdmin, async (_req, res) => {
       }),
     ]);
 
-    const uniqueIpsToday = new Set(todayRows.map((r) => r.ip)).size;
-
     res.json({
       total,
       today,
-      uniqueIpsToday,
+      uniqueIpsTotal: allUniqueRows.length,
+      uniqueIpsToday: todayUniqueRows.length,
       items,
     });
   } catch (err) {
     console.error("[visits]", err);
-    res.json({
+    res.status(500).json({
+      error: "Could not load visitor analytics",
       total: 0,
       today: 0,
+      uniqueIpsTotal: 0,
       uniqueIpsToday: 0,
       items: [],
     });
