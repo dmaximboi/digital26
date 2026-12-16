@@ -358,6 +358,7 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
       person: { id: string; name: string } | null;
       photoUrl: string | null;
       studentProfile: {
+        id: string;
         fullName: string;
         photoUrl: string | null;
         user: { name: string; avatarUrl: string | null };
@@ -372,6 +373,7 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
           person: { select: { id: true, name: true, email: true } },
           studentProfile: {
             select: {
+              id: true,
               fullName: true,
               photoUrl: true,
               user: { select: { name: true, avatarUrl: true } },
@@ -435,7 +437,7 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
           ? { id: c.person.id, name: c.person.name }
           : c.studentProfile
             ? {
-                id: c.studentProfile.user.name,
+                id: c.studentProfile.id,
                 name: c.studentProfile.fullName || c.studentProfile.user.name,
               }
             : null,
