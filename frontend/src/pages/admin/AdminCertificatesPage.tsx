@@ -23,6 +23,7 @@ type Item = {
   canDownloadPdf?: boolean;
   evidenceCount?: number;
   evidence?: EvidenceItem[];
+  photoUrl?: string | null;
   person: { id: string; name: string } | null;
 };
 
@@ -120,9 +121,27 @@ export function AdminCertificatesPage() {
               <Fragment key={c.id}>
                 <tr>
                   <td>
-                    {c.person?.name ?? (
-                      <span className="muted">Unknown</span>
-                    )}
+                    <div className="ops-student-cell">
+                      {c.photoUrl ? (
+                        <img
+                          className="ops-student-avatar"
+                          src={c.photoUrl}
+                          alt={c.person?.name || "Student"}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <span className="ops-student-avatar ops-student-avatar-empty" aria-hidden="true">
+                          {(c.person?.name || "S").trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span>
+                        {c.person?.name || <span className="muted">Student name unavailable</span>}
+                      </span>
+                    </div>
                   </td>
                   <td>{c.type}</td>
                   <td>
