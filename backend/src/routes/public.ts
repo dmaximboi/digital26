@@ -13,14 +13,6 @@ import { payerDownloadGrant } from "../lib/payerDownload.js";
 
 export const publicRouter = Router();
 
-function clientIp(req: { headers: Record<string, unknown>; ip?: string }): string {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.trim()) {
-    return fwd.split(",")[0]?.trim() || "unknown";
-  }
-  return req.ip || "unknown";
-}
-
 function safeEqualStr(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
@@ -50,6 +42,23 @@ const hitSchema = z.object({
   referrer: z.string().max(500).optional(),
 });
 
+function normaliseVisitorPath(path: string): string {
+  const segments = path.split("/").filter(Boolean);
+  const dynamicRoots = new Set([
+    "verify",
+    "check-agreement",
+    "a",
+    "sign",
+    "claim-cert",
+    "news",
+  ]);
+  // Keep analytics useful without storing public IDs or one-time session tokens.
+  if (segments.length === 2 && dynamicRoots.has(segments[0]!.toLowerCase())) {
+    return `/${segments[0]}/:id`;
+  }
+  return segments.length ? `/${segments.join("/")}` : "/";
+}
+
 publicRouter.post("/hit", publicLookupLimiter, async (req, res) => {
   const parsed = hitSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
@@ -61,8 +70,8 @@ publicRouter.post("/hit", publicLookupLimiter, async (req, res) => {
   try {
     await prisma.siteVisit.create({
       data: {
-        ip: clientIp(req).slice(0, 64),
-        path: parsed.data.path,
+        ip: (req.ip || "unknown").replace(/^::ffff:/i, "").slice(0, 64),
+        path: normaliseVisitorPath(parsed.data.path),
         referrer: parsed.data.referrer?.trim() || null,
         userAgent: ua || null,
       },

@@ -147,7 +147,19 @@ export function shuffle<T>(items: T[]): T[] {
 }
 
 export function pickPlay(pool: CachedQuestion[], n = QUIZ_PLAY): CachedQuestion[] {
-  return shuffle(pool).slice(0, Math.min(n, pool.length));
+  return shuffle(pool)
+    .slice(0, Math.min(n, pool.length))
+    .map((question) => {
+      // Each play gets a fresh option order while retaining the correct answer.
+      const options = shuffle(
+        question.choices.map((choice, originalIndex) => ({ choice, originalIndex })),
+      );
+      return {
+        ...question,
+        choices: options.map((option) => option.choice),
+        answerIndex: options.findIndex((option) => option.originalIndex === question.answerIndex),
+      };
+    });
 }
 
 type QuizPackPayload = {
@@ -208,11 +220,28 @@ export async function warmOfflinePacks() {
   }
 }
 
-export function reportQuizAttempt(answers: Record<string, number>) {
+export function reportQuizAttempt(
+  answers: Record<string, number>,
+  displayedQuestions: CachedQuestion[] = [],
+) {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+  // Translate the selected shuffled option back to its original bank index
+  // because the API scores against the canonical stored question order.
+  const bank = new Map(loadQuizStore().questions.map((question) => [question.id, question]));
+  const displayed = new Map(displayedQuestions.map((question) => [question.id, question]));
+  const canonicalAnswers: Record<string, number> = {};
+  for (const [id, displayedIndex] of Object.entries(answers)) {
+    const shown = displayed.get(id);
+    const original = bank.get(id);
+    const selected = shown?.choices[displayedIndex];
+    const originalIndex = selected === undefined ? -1 : original?.choices.indexOf(selected) ?? -1;
+    canonicalAnswers[id] = originalIndex >= 0 ? originalIndex : displayedIndex;
+  }
+
   void apiPost("/api/public/quiz/today/submit", {
     visitorKey: visitorKey(),
-    answers,
+    answers: canonicalAnswers,
   }).catch(() => undefined);
 }
 

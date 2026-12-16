@@ -97,7 +97,7 @@ export function QuizPage() {
     const data = scoreQuiz(answers, shown);
     setResult(data);
     markQuizUsed(shown.map((q) => q.id));
-    reportQuizAttempt(answers);
+    reportQuizAttempt(answers, shown);
     setBusy(false);
   }
 

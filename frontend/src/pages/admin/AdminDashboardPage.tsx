@@ -56,7 +56,7 @@ export function AdminDashboardPage() {
 
       <div className="stat-grid">
         <article>
-          <h3>Visits today</h3>
+          <h3>Unique visitors today</h3>
           <p className="stat">{data.visitsToday ?? 0}</p>
           <Link className="muted" to={`/admin/visits`}>
             Visitors

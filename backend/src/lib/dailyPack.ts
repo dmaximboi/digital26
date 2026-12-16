@@ -1,12 +1,10 @@
-import { ensureDailyQuiz, peekDailyQuiz, QUIZ_POOL } from "./dailyQuiz.js";
 import { ensureDailyNews, NEWS_DAILY_COUNT, peekDailyNews } from "./techNews.js";
 
+/**
+ * Background pack maintenance is intentionally news-only.
+ * Quiz questions are read from the existing database pool; no AI generation runs here.
+ */
 async function fillDailyPack() {
-  const { kept } = await peekDailyQuiz();
-  if (kept.length < QUIZ_POOL) {
-    const quiz = await ensureDailyQuiz();
-    console.log(`[daily-pack] quiz pool=${Array.isArray(quiz.questions) ? quiz.questions.length : kept.length}`);
-  }
   const news = await peekDailyNews();
   if (news.length < NEWS_DAILY_COUNT) {
     const filled = await ensureDailyNews();
