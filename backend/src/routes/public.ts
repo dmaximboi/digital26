@@ -13,14 +13,6 @@ import { payerDownloadGrant } from "../lib/payerDownload.js";
 
 export const publicRouter = Router();
 
-function clientIp(req: { headers: Record<string, unknown>; ip?: string }): string {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.trim()) {
-    return fwd.split(",")[0]?.trim() || "unknown";
-  }
-  return req.ip || "unknown";
-}
-
 function safeEqualStr(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
@@ -61,7 +53,7 @@ publicRouter.post("/hit", publicLookupLimiter, async (req, res) => {
   try {
     await prisma.siteVisit.create({
       data: {
-        ip: clientIp(req).slice(0, 64),
+        ip: (req.ip || "unknown").replace(/^::ffff:/i, "").slice(0, 64),
         path: parsed.data.path,
         referrer: parsed.data.referrer?.trim() || null,
         userAgent: ua || null,
