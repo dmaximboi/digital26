@@ -13,6 +13,7 @@ type VisitRow = {
 type VisitsPayload = {
   total: number;
   today: number;
+  uniqueIpsTotal: number;
   uniqueIpsToday: number;
   items: VisitRow[];
 };
@@ -30,29 +31,33 @@ export function AdminVisitsPage() {
   }, []);
 
   if (error) return <p className="status error">{error}</p>;
-  if (!data) return <p>Loading visits…</p>;
+  if (!data) return <p>Loading visitor analytics…</p>;
 
   return (
     <div className="ops-page">
       <div className="ops-page__head">
         <div>
           <h2>Visitors</h2>
-          <p className="muted">Page hits by IP and time</p>
+          <p className="muted">Unique client IPs and public page activity · rolling 30-day retention</p>
         </div>
       </div>
 
       <div className="stat-grid">
         <article>
-          <h3>Total visits</h3>
-          <p className="stat">{data.total}</p>
+          <h3>Unique visitors today</h3>
+          <p className="stat">{data.uniqueIpsToday}</p>
         </article>
         <article>
-          <h3>Today</h3>
+          <h3>Unique visitors · 30 days</h3>
+          <p className="stat">{data.uniqueIpsTotal}</p>
+        </article>
+        <article>
+          <h3>Page views today</h3>
           <p className="stat">{data.today}</p>
         </article>
         <article>
-          <h3>Unique IPs today</h3>
-          <p className="stat">{data.uniqueIpsToday}</p>
+          <h3>Page views · 30 days</h3>
+          <p className="stat">{data.total}</p>
         </article>
       </div>
 
@@ -61,8 +66,8 @@ export function AdminVisitsPage() {
           <thead>
             <tr>
               <th>When</th>
-              <th>IP</th>
-              <th>Path</th>
+              <th>Visitor IP</th>
+              <th>Public page visited</th>
               <th>Referrer</th>
             </tr>
           </thead>
@@ -70,18 +75,14 @@ export function AdminVisitsPage() {
             {data.items.map((row) => (
               <tr key={row.id}>
                 <td>{new Date(row.createdAt).toLocaleString()}</td>
-                <td>
-                  <code>{row.ip}</code>
-                </td>
+                <td><code>{row.ip}</code></td>
                 <td>{row.path}</td>
                 <td className="muted">{row.referrer || ""}</td>
               </tr>
             ))}
             {data.items.length === 0 ? (
               <tr>
-                <td colSpan={4} className="muted">
-                  No visits logged yet
-                </td>
+                <td colSpan={4} className="muted">No public page activity recorded yet</td>
               </tr>
             ) : null}
           </tbody>
