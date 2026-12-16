@@ -1,4 +1,4 @@
-name: Daily pack
+name: Daily technology news refresh
 
 on:
   schedule:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Generate quiz and news
+      - name: Refresh technology news
         env:
           API_URL: ${{ secrets.API_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
