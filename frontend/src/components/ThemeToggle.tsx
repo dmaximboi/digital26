@@ -1,3 +1,4 @@
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../theme/ThemeContext";
 
 type Props = { compact?: boolean };
@@ -5,6 +6,8 @@ type Props = { compact?: boolean };
 export function ThemeToggle({ compact = false }: Props) {
   const { theme, toggleTheme } = useTheme();
   const next = theme === "light" ? "dark" : "light";
+  const Icon = theme === "light" ? Moon : Sun;
+
   return (
     <button
       type="button"
@@ -14,7 +17,9 @@ export function ThemeToggle({ compact = false }: Props) {
       aria-pressed={theme === "dark"}
       title={`Switch to ${next} mode`}
     >
-      <span className="theme-toggle__icon" aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+      <span className="theme-toggle__icon" aria-hidden="true">
+        <Icon size={18} strokeWidth={2.35} />
+      </span>
       {!compact && <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>}
     </button>
   );
