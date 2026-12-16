@@ -24,6 +24,25 @@
   --d26-radius: .85rem;
   --d26-font-body: "DM Sans", "Manrope", "Plus Jakarta Sans", system-ui, sans-serif;
   --d26-font-heading: "Novora", "Manrope", "DM Sans", system-ui, sans-serif;
+
+  /* Bridge the original component stylesheet variables to the active theme. */
+  --bg0: var(--d26-page);
+  --bg1: var(--d26-surface-soft);
+  --surface: var(--d26-surface);
+  --surface-high: var(--d26-surface-soft);
+  --surface-lowest: var(--d26-page);
+  --ink: var(--d26-text);
+  --muted: var(--d26-muted);
+  --accent: var(--d26-gold);
+  --accent-deep: var(--d26-gold);
+  --accent-ink: var(--d26-text);
+  --primary: var(--d26-accent);
+  --secondary: var(--d26-muted);
+  --secondary-strong: var(--d26-accent);
+  --outline: var(--d26-line);
+  --line: var(--d26-line);
+  --font-sans: var(--d26-font-body);
+  --font-display: var(--d26-font-heading);
 }
 
 html[data-theme="dark"] {
@@ -235,7 +254,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible) { outline: none !im
 hr,.divider { border-color: var(--d26-line) !important; }
 
 /* Consistent icon weight throughout the interface. */
-svg[aria-hidden="true"],.icon svg,.icon-button svg,button svg,a svg {
+svg[aria-hidden="true"],.icon svg,.icon-button svg,button svg,a svg,[class*="icon"] svg,[class*="Icon"] svg {
   stroke-width: 2.2 !important;
 }
 .material-symbols-outlined { font-variation-settings: "FILL" 0, "wght" 600, "GRAD" 0, "opsz" 24; }
