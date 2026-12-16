@@ -50,6 +50,7 @@ import { AdminCreateAgreementPage } from "./pages/AdminCreateAgreementPage";
 import { AdminIssueCertificatePage } from "./pages/AdminIssueCertificatePage";
 import { useVisitorBeacon } from "./lib/visitorBeacon";
 import { warmOfflinePacks } from "./lib/offlinePack";
+import { ThemeProvider } from "./theme/ThemeContext";
 
 function AppRoutes() {
   useVisitorBeacon();
@@ -170,10 +171,12 @@ function Shell() {
 
 export function App() {
   return (
-    <LocaleProvider>
-      <AuthProvider>
-        <Shell />
-      </AuthProvider>
-    </LocaleProvider>
+    <ThemeProvider>
+      <LocaleProvider>
+        <AuthProvider>
+          <Shell />
+        </AuthProvider>
+      </LocaleProvider>
+    </ThemeProvider>
   );
 }
