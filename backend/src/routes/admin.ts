@@ -65,10 +65,15 @@ adminRouter.get("/ops/dashboard", requireAdmin, async (req: AuthedRequest, res) 
     let visitsToday = 0;
     let visitsTotal = 0;
     try {
-      [visitsToday, visitsTotal] = await Promise.all([
-        prisma.siteVisit.count({ where: { createdAt: { gte: dayStart } } }),
-        prisma.siteVisit.count(),
+      const [todayVisitors, retainedVisitors] = await Promise.all([
+        prisma.siteVisit.groupBy({
+          by: ["ip"],
+          where: { createdAt: { gte: dayStart } },
+        }),
+        prisma.siteVisit.groupBy({ by: ["ip"] }),
       ]);
+      visitsToday = todayVisitors.length;
+      visitsTotal = retainedVisitors.length;
     } catch (err) {
       console.warn("[dashboard] site_visits unavailable:", err);
     }
