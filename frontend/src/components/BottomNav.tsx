@@ -58,7 +58,7 @@ function TabIcon({ name }: { name: string }) {
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.8,
+    strokeWidth: 2.2,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     "aria-hidden": true as const,
@@ -263,8 +263,7 @@ function PublicBottomNav() {
             <TabIcon name="Chat" />
             <span>{t("nav.chat")}</span>
           </NavLink>
-          <LanguageToggle variant="nav" />
-          <button
+            <button
             type="button"
             className={deskOpen ? "bottom-nav__item is-active" : "bottom-nav__item"}
             aria-expanded={deskOpen}
@@ -478,7 +477,6 @@ function AdminBottomNav() {
             <span>{t(tab.labelKey)}</span>
           </NavLink>
         ))}
-        <LanguageToggle variant="nav" />
         <button
           type="button"
           className={moreOpen ? "bottom-nav__item is-active" : "bottom-nav__item"}
