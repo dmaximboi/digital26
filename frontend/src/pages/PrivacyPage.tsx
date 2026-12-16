@@ -87,6 +87,7 @@ export function PrivacyPage() {
         <p>
           We retain your data for as long as your account is active or as needed to provide our services.
           Agreement and certificate records are retained indefinitely as they serve as verifiable public records.
+          IP addresses and related site analytics are retained for up to 30 days.
           Contact messages are retained for up to 2 years.
         </p>
 
