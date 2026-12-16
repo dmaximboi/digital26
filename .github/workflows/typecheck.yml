@@ -1,0 +1,25 @@
+name: TypeScript validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate Prisma client
+        run: npx prisma generate --schema backend/prisma/schema.prisma
+      - name: Typecheck backend
+        run: npm run typecheck --workspace=backend
+      - name: Typecheck frontend
+        run: npm run typecheck --workspace=frontend
