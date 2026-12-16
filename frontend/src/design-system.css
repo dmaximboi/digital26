@@ -41,6 +41,10 @@
   --secondary-strong: var(--d26-accent);
   --outline: var(--d26-line);
   --line: var(--d26-line);
+  --danger: var(--d26-danger);
+  --radius: var(--d26-radius);
+  --shadow-soft: var(--d26-shadow);
+  --shadow-card: var(--d26-shadow-raised);
   --font-sans: var(--d26-font-body);
   --font-display: var(--d26-font-heading);
 }
