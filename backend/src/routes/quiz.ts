@@ -5,12 +5,9 @@ import { prisma } from "../db/prisma.js";
 import { env } from "../config/env.js";
 import { publicLookupLimiter } from "../middleware/security.js";
 import {
-  asStoredQuestions,
-  ensureDailyQuiz,
   peekDailyQuiz,
   peekQuizPack,
   QUIZ_PACK,
-  QUIZ_PLAY,
   todayKey,
   toPublicQuestions,
 } from "../lib/dailyQuiz.js";
@@ -163,48 +160,30 @@ quizRouter.post("/public/quiz/today/submit", publicLookupLimiter, async (req, re
   }
 });
 
+// Kept for compatibility with the existing scheduler; this endpoint now refreshes
+// technology news only. It never generates quiz questions or calls an AI provider.
 quizRouter.post("/cron/daily-quiz", async (req, res) => {
   const expected = env.CRON_SECRET?.trim();
   const got =
     (typeof req.headers["x-cron-secret"] === "string" ? req.headers["x-cron-secret"] : "") ||
     (typeof req.headers.authorization === "string"
-      ? req.headers.authorization.replace(/^Bearer\s+/i, "")
+      ? req.headers.authorization.replace(/^Bearer\\s+/i, "")
       : "");
   if (!expected || !cronSecretsEqual(got, expected)) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
-  let poolSize = 0;
-  let newsCount = 0;
-  let quizId: string | undefined;
-  let quizError: string | undefined;
-  let newsError: string | undefined;
-
-  try {
-    const quiz = await ensureDailyQuiz();
-    poolSize = asStoredQuestions(quiz.questions).length;
-    quizId = quiz.id;
-  } catch (err) {
-    quizError = err instanceof Error ? err.message : "quiz failed";
-    console.error("[quiz.cron]", err);
-  }
 
   try {
     const news = await ensureDailyNews();
-    newsCount = news.length;
+    res.json({
+      ok: news.length > 0,
+      quizDate: todayKey(),
+      quizGeneration: "disabled",
+      newsCount: news.length,
+    });
   } catch (err) {
-    newsError = err instanceof Error ? err.message : "news failed";
     console.error("[news.cron]", err);
+    res.status(500).json({ error: "Could not refresh technology news" });
   }
-
-  const crashed = Boolean(quizError && newsError && poolSize === 0 && newsCount === 0);
-  res.status(crashed ? 500 : 200).json({
-    ok: poolSize >= QUIZ_PLAY && newsCount > 0,
-    quizDate: todayKey(),
-    poolSize,
-    newsCount,
-    id: quizId,
-    quizError,
-    newsError,
-  });
 });
