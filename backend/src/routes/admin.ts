@@ -110,7 +110,7 @@ adminRouter.get("/ops/visits", requireAdmin, async (_req, res) => {
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
     );
 
-    const [total, today, allUniqueRows, todayUniqueRows, items] = await Promise.all([
+    const [total, today, allUniqueRows, todayUniqueRows, groupedPages, items] = await Promise.all([
       prisma.siteVisit.count(),
       prisma.siteVisit.count({ where: { createdAt: { gte: dayStart } } }),
       prisma.siteVisit.groupBy({ by: ["ip"] }),
@@ -118,17 +118,34 @@ adminRouter.get("/ops/visits", requireAdmin, async (_req, res) => {
         by: ["ip"],
         where: { createdAt: { gte: dayStart } },
       }),
+      prisma.siteVisit.groupBy({
+        by: ["path", "ip"],
+        _count: { _all: true },
+      }),
       prisma.siteVisit.findMany({
         orderBy: { createdAt: "desc" },
         take: 200,
       }),
     ]);
 
+    const pageStats = new Map<string, { pageViews: number; uniqueVisitors: number }>();
+    for (const row of groupedPages) {
+      const current = pageStats.get(row.path) ?? { pageViews: 0, uniqueVisitors: 0 };
+      current.pageViews += row._count._all;
+      current.uniqueVisitors += 1;
+      pageStats.set(row.path, current);
+    }
+    const pageBreakdown = [...pageStats.entries()]
+      .map(([path, stats]) => ({ path, ...stats }))
+      .sort((a, b) => b.pageViews - a.pageViews)
+      .slice(0, 30);
+
     res.json({
       total,
       today,
       uniqueIpsTotal: allUniqueRows.length,
       uniqueIpsToday: todayUniqueRows.length,
+      pageBreakdown,
       items,
     });
   } catch (err) {
@@ -139,6 +156,7 @@ adminRouter.get("/ops/visits", requireAdmin, async (_req, res) => {
       today: 0,
       uniqueIpsTotal: 0,
       uniqueIpsToday: 0,
+      pageBreakdown: [],
       items: [],
     });
   }
