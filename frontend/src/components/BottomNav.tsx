@@ -6,6 +6,7 @@ import { useT } from "../i18n/LocaleContext";
 import type { MessageKey } from "../i18n/locales/en";
 import { useExamOffer } from "../lib/useExamOffer";
 import { LanguageToggle } from "./LanguageToggle";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Tab = {
   to: string;
@@ -262,6 +263,7 @@ function PublicBottomNav() {
             <TabIcon name="Chat" />
             <span>{t("nav.chat")}</span>
           </NavLink>
+          <LanguageToggle variant="nav" />
           <button
             type="button"
             className={deskOpen ? "bottom-nav__item is-active" : "bottom-nav__item"}
@@ -282,6 +284,7 @@ function PublicBottomNav() {
               onClick={() => setDeskOpen(false)}
             />
             <div className="bottom-nav__sheet" role="dialog" aria-label={t("nav.more")}>
+              <div className="bottom-nav__sheet-tools"><LanguageToggle variant="inline" /><ThemeToggle /></div>
               {examOpen && (
                 <NavLink to="/exam" onClick={() => setDeskOpen(false)}>
                   {t("nav.exam")}
@@ -364,6 +367,7 @@ function PublicBottomNav() {
         <TabIcon name="Apps" />
         <span>{t("nav.apps")}</span>
       </button>
+      <LanguageToggle variant="nav" />
       {PUBLIC_TABS.slice(1).map((tab) => (
         <NavLink
           key={tab.to}
@@ -474,6 +478,7 @@ function AdminBottomNav() {
             <span>{t(tab.labelKey)}</span>
           </NavLink>
         ))}
+        <LanguageToggle variant="nav" />
         <button
           type="button"
           className={moreOpen ? "bottom-nav__item is-active" : "bottom-nav__item"}
@@ -493,9 +498,7 @@ function AdminBottomNav() {
             onClick={() => setMoreOpen(false)}
           />
           <div className="bottom-nav__sheet" role="menu" onClick={(e) => e.stopPropagation()}>
-            <div className="bottom-nav__sheet-lang">
-              <LanguageToggle variant="inline" />
-            </div>
+            <div className="bottom-nav__sheet-tools"><LanguageToggle variant="inline" /><ThemeToggle /></div>
             <NavLink to="/admin/examinations" onClick={() => setMoreOpen(false)}>
               {t("nav.examinations")}
             </NavLink>

@@ -4,6 +4,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { BrandMark } from "../../components/BrandMark";
 import { LanguageToggle } from "../../components/LanguageToggle";
 import { useT } from "../../i18n/LocaleContext";
+import { ThemeToggle } from "../../components/ThemeToggle";
 
 export function AdminLayout() {
   const t = useT();
@@ -49,7 +50,7 @@ export function AdminLayout() {
             <p className="muted ops-top__email">{user.email}</p>
           </div>
         </div>
-        <LanguageToggle variant="header" />
+        <div className="ops-top__controls"><LanguageToggle variant="header" /><ThemeToggle /></div>
       </header>
 
       <div className="ops-outlet">

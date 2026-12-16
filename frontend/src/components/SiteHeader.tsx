@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { BrandMark } from "./BrandMark";
 import { LanguageToggle } from "./LanguageToggle";
 import { useT } from "../i18n/LocaleContext";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader() {
   const t = useT();
@@ -22,6 +23,7 @@ export function SiteHeader() {
         </nav>
         <div className="site-header__tools">
           <LanguageToggle variant="header" />
+          <ThemeToggle compact />
           <Link className="btn sm header-signin" to="/signin">
             {t("home.signInGoogle")}
           </Link>
