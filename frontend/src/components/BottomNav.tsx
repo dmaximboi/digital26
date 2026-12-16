@@ -366,7 +366,6 @@ function PublicBottomNav() {
         <TabIcon name="Apps" />
         <span>{t("nav.apps")}</span>
       </button>
-      <LanguageToggle variant="nav" />
       {PUBLIC_TABS.slice(1).map((tab) => (
         <NavLink
           key={tab.to}
