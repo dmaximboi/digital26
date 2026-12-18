@@ -266,6 +266,11 @@ export function StudentDashboardPage() {
           </Link>
         )}
 
+        <Link to="/dashboard/certificates" className="dashboard-card">
+          <h3>{t("nav.certificates")}</h3>
+          <p>{t("studentRecords.dashboardDesc")}</p>
+        </Link>
+
         <Link to="/library" className="dashboard-card">
           <h3>{t("dash.library")}</h3>
           <p>{t("dash.libraryDesc")}</p>
