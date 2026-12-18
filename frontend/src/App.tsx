@@ -24,6 +24,7 @@ import { SignInPage } from "./pages/SignInPage";
 import { ApplyPage } from "./pages/ApplyPage";
 import { StudentDashboardPage } from "./pages/StudentDashboardPage";
 import { StudentPaymentPage } from "./pages/StudentPaymentPage";
+import { StudentCertificatesPage } from "./pages/StudentCertificatesPage";
 import { StudentLibraryPage } from "./pages/StudentLibraryPage";
 import { StudentAttendancePage } from "./pages/StudentAttendancePage";
 import { StudentChatPage } from "./pages/StudentChatPage";
@@ -86,6 +87,7 @@ function AppRoutes() {
 
       <Route path="/dashboard" element={<StudentDashboardPage />} />
       <Route path="/dashboard/payment" element={<StudentPaymentPage />} />
+      <Route path="/dashboard/certificates" element={<StudentCertificatesPage />} />
       <Route path="/dashboard/library" element={<Navigate to="/library" replace />} />
       <Route path="/dashboard/attendance" element={<StudentAttendancePage />} />
       <Route path="/dashboard/chat" element={<StudentChatPage />} />
