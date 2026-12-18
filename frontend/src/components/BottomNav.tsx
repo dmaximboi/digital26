@@ -289,6 +289,9 @@ function PublicBottomNav() {
                   {t("nav.exam")}
                 </NavLink>
               )}
+              <NavLink to="/dashboard/certificates" onClick={() => setDeskOpen(false)}>
+                {t("nav.certificates")}
+              </NavLink>
               <NavLink to="/dashboard/attendance" onClick={() => setDeskOpen(false)}>
                 {t("dash.attendance")}
               </NavLink>
