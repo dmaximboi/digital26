@@ -1,0 +1,104 @@
+.student-records-page {
+  display: grid;
+  gap: 1.25rem;
+}
+.student-records-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.student-records-heading h1 {
+  margin: 0.2rem 0 0.4rem;
+}
+.student-records-person {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+.student-records-person img,
+.student-records-person > span {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2, #eceee9);
+}
+.student-records-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.student-records-section-head h2,
+.student-records-cert-group h3 {
+  margin: 0 0 0.75rem;
+}
+.student-records-section-head > span {
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  background: var(--surface-2, #eceee9);
+  font-size: 0.85rem;
+}
+.student-records-cert-group {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.25rem;
+}
+.student-records-empty {
+  border: 1px dashed var(--border, #d8ddd5);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.student-records-cert {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border, #d8ddd5);
+  border-radius: 14px;
+}
+.student-records-cert-meta,
+.student-records-cert-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.student-records-status {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  background: var(--surface-2, #eceee9);
+  font-size: 0.78rem;
+}
+.student-records-status.is-valid {
+  color: #176b3a;
+  background: #e8f5ec;
+}
+.student-records-awaiting {
+  font-size: 0.82rem;
+  color: var(--muted, #737b72);
+}
+.student-records-assessments .record-tabs {
+  margin: 0.6rem 0 1rem;
+}
+@media (max-width: 620px) {
+  .student-records-heading {
+    align-items: flex-start;
+    flex-direction: column-reverse;
+  }
+  .student-records-person {
+    align-self: flex-start;
+  }
+  .student-records-cert {
+    padding: 0.55rem;
+  }
+  .student-records-cert-actions .btn {
+    flex: 1;
+    text-align: center;
+  }
+}
