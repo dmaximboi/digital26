@@ -259,7 +259,16 @@ studentsRouter.get("/student/records", requireAuth, async (req: AuthedRequest, r
       },
     });
 
-    const assessmentItems = profile.assessments.map((item) => ({
+    const assessmentItems: Array<{
+      id: string;
+      title: string;
+      kind: AssessmentKind;
+      score: string | null;
+      maxScore: string | null;
+      notes: string | null;
+      takenAt: Date | null;
+      status: string;
+    }> = profile.assessments.map((item) => ({
       id: item.id,
       title: item.title,
       kind: item.kind,
