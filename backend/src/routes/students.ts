@@ -197,6 +197,122 @@ studentsRouter.get("/student/me", requireAuth, async (req: AuthedRequest, res) =
   }
 });
 
+studentsRouter.get("/student/records", requireAuth, async (req: AuthedRequest, res) => {
+  try {
+    const profile = await prisma.studentProfile.findUnique({
+      where: { userId: req.userId! },
+      select: {
+        id: true,
+        fullName: true,
+        photoUrl: true,
+        certificates: {
+          orderBy: { issueDate: "desc" },
+          select: {
+            id: true,
+            publicId: true,
+            type: true,
+            course: true,
+            issueDate: true,
+            status: true,
+            photoUrl: true,
+            pdfUrl: true,
+          },
+        },
+        assessments: {
+          orderBy: [{ takenAt: "desc" }, { createdAt: "desc" }],
+          select: {
+            id: true,
+            kind: true,
+            title: true,
+            score: true,
+            maxScore: true,
+            notes: true,
+            takenAt: true,
+          },
+        },
+      },
+    });
+
+    if (!profile) {
+      res.status(404).json({ error: "Student profile not found" });
+      return;
+    }
+
+    // Submitted papers without a grade-linked StudentAssessment must still appear
+    // so students can see that their work was received and is awaiting marking.
+    const unlinkedExamSessions = await prisma.examSession.findMany({
+      where: {
+        studentProfileId: profile.id,
+        status: { in: ["SUBMITTED", "GRADED"] },
+        assessmentId: null,
+      },
+      orderBy: [{ submittedAt: "desc" }, { startedAt: "desc" }],
+      select: {
+        id: true,
+        status: true,
+        score: true,
+        maxScore: true,
+        feedback: true,
+        submittedAt: true,
+        startedAt: true,
+        examination: { select: { title: true } },
+      },
+    });
+
+    const assessmentItems = profile.assessments.map((item) => ({
+      id: item.id,
+      title: item.title,
+      kind: item.kind,
+      score: item.score,
+      maxScore: item.maxScore,
+      notes: item.notes,
+      takenAt: item.takenAt,
+      status: item.score !== null ? "GRADED" : "PUBLISHED",
+    }));
+
+    for (const session of unlinkedExamSessions) {
+      assessmentItems.push({
+        id: session.id,
+        title: session.examination.title,
+        kind: AssessmentKind.EXAMINATION,
+        score: session.score,
+        maxScore: session.maxScore,
+        notes: session.feedback,
+        takenAt: session.submittedAt ?? session.startedAt,
+        status: session.status === "GRADED" ? "GRADED" : "AWAITING_GRADE",
+      });
+    }
+
+    const certificates = profile.certificates.map((certificate) => ({
+      ...certificate,
+      photoUrl: publicPhotoUrl(certificate.photoUrl || profile.photoUrl, {
+        width: 480,
+        allowInvalid: true,
+      }),
+    }));
+
+    res.json({
+      student: {
+        id: profile.id,
+        fullName: profile.fullName,
+        photoUrl: publicPhotoUrl(profile.photoUrl, { width: 240, allowInvalid: true }),
+      },
+      certificates,
+      assessments: {
+        performance: assessmentItems.filter((item) => item.kind === AssessmentKind.PERFORMANCE)
+          .sort((a, b) => (b.takenAt?.getTime() ?? 0) - (a.takenAt?.getTime() ?? 0)),
+        tests: assessmentItems.filter((item) => item.kind === AssessmentKind.TEST)
+          .sort((a, b) => (b.takenAt?.getTime() ?? 0) - (a.takenAt?.getTime() ?? 0)),
+        examinations: assessmentItems.filter((item) => item.kind === AssessmentKind.EXAMINATION)
+          .sort((a, b) => (b.takenAt?.getTime() ?? 0) - (a.takenAt?.getTime() ?? 0)),
+      },
+    });
+  } catch (err) {
+    console.error("[student.records]", err);
+    res.status(500).json({ error: "Failed to load certificates and assessments" });
+  }
+});
+
 studentsRouter.get("/student/messages", requireAuth, async (req: AuthedRequest, res) => {
   try {
     const profile = await prisma.studentProfile.findUnique({
