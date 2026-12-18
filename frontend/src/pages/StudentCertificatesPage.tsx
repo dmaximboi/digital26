@@ -51,6 +51,9 @@ export function StudentCertificatesPage() {
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/signin", { replace: true });
+    if (!authLoading && user && (user.role === "ADMIN" || user.role === "READONLY")) {
+      navigate("/admin", { replace: true });
+    }
   }, [authLoading, user, navigate]);
 
   useEffect(() => {
