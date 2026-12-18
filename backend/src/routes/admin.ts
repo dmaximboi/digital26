@@ -356,6 +356,13 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
       claimExpiresAt: Date | null;
       claimedAt: Date | null;
       person: { id: string; name: string } | null;
+      photoUrl: string | null;
+      studentProfile: {
+        id: string;
+        fullName: string;
+        photoUrl: string | null;
+        user: { name: string; avatarUrl: string | null };
+      } | null;
       evidence?: Array<{ id: string; kind: string; url: string; phoneHint: string | null; uploadedBy: string; createdAt: Date }>;
       _count?: { evidence: number };
     }>;
@@ -364,6 +371,14 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
       rows = await prisma.certificate.findMany({
         include: {
           person: { select: { id: true, name: true, email: true } },
+          studentProfile: {
+            select: {
+              id: true,
+              fullName: true,
+              photoUrl: true,
+              user: { select: { name: true, avatarUrl: true } },
+            },
+          },
           evidence: {
             orderBy: { createdAt: "asc" },
             select: { id: true, kind: true, url: true, phoneHint: true, uploadedBy: true, createdAt: true },
@@ -377,6 +392,14 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
       rows = await prisma.certificate.findMany({
         include: {
           person: { select: { id: true, name: true, email: true } },
+          studentProfile: {
+            select: {
+              id: true,
+              fullName: true,
+              photoUrl: true,
+              user: { select: { name: true, avatarUrl: true } },
+            },
+          },
         },
         orderBy: { issueDate: "desc" },
         take: 100,
@@ -392,6 +415,16 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
         issueDate: c.issueDate,
         status: c.status,
         pdfUrl: c.pdfUrl,
+        photoUrl: [c.photoUrl, c.studentProfile?.photoUrl, c.studentProfile?.user.avatarUrl]
+          .find((url): url is string => Boolean(url && url.trim()))
+          ?.startsWith("http")
+          ? [c.photoUrl, c.studentProfile?.photoUrl, c.studentProfile?.user.avatarUrl]
+              .find((url): url is string => Boolean(url && url.trim()))!
+          : (() => {
+              const path = [c.photoUrl, c.studentProfile?.photoUrl]
+                .find((url): url is string => Boolean(url && url.trim()));
+              return path ? studentPhotoAbsoluteUrl(path) : null;
+            })(),
         canDownloadPdf: Boolean(c.publicId && c.status === "VALID"),
         claimSessionId: c.claimSessionId,
         claimExpiresAt: c.claimExpiresAt,
@@ -401,7 +434,14 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
           ...e,
           url: e.url.startsWith("http") ? e.url : studentPhotoAbsoluteUrl(e.url),
         })),
-        person: c.person ? { id: c.person.id, name: c.person.name } : null,
+        person: c.person
+          ? { id: c.person.id, name: c.person.name }
+          : c.studentProfile
+            ? {
+                id: c.studentProfile.id,
+                name: c.studentProfile.fullName || c.studentProfile.user.name,
+              }
+            : null,
       })),
     });
   } catch (err) {
