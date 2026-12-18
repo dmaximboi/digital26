@@ -394,6 +394,7 @@ adminRouter.get("/ops/certificates", requireAdmin, async (_req, res) => {
           person: { select: { id: true, name: true, email: true } },
           studentProfile: {
             select: {
+              id: true,
               fullName: true,
               photoUrl: true,
               user: { select: { name: true, avatarUrl: true } },
